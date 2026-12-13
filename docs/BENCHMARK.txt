@@ -1,0 +1,7 @@
+goos: windows
+goarch: amd64
+pkg: example.com/permitgraph/graph
+cpu: 12th Gen Intel(R) Core(TM) i3-1215U
+BenchmarkPlanSharedIdentity-8   	  120037	     10557 ns/op	    6084 B/op	      74 allocs/op
+PASS
+ok  	example.com/permitgraph/graph	2.625s

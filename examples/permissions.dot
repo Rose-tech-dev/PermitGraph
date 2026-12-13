@@ -1,0 +1,18 @@
+digraph PermitGraph {
+  rankdir=LR;
+  "supplier" [label="Supplier"];
+  "settlement-worker" [label="Settlement Worker"];
+  "vendor-api" [label="Vendor Api"];
+  "export-role" [label="Export Role"];
+  "operations-role" [label="Operations Role"];
+  "customer-records" [label="Customer Records"];
+  "payment-ledger" [label="Payment Ledger"];
+  "supplier" -> "export-role" [label="supplier-legacy-trust: assume"];
+  "supplier" -> "operations-role" [label="supplier-alternate-trust: assume"];
+  "settlement-worker" -> "operations-role" [label="settlement-business-trust: assume"];
+  "operations-role" -> "export-role" [label="operations-export-trust: assume"];
+  "export-role" -> "customer-records" [label="records-read: read"];
+  "operations-role" -> "payment-ledger" [label="ledger-read: read"];
+  "vendor-api" -> "customer-records" [label="vendor-mfa-gated: read"];
+  "supplier" -> "payment-ledger" [label="supplier-ledger-allow: read"];
+}

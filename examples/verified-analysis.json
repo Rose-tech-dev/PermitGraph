@@ -1,0 +1,67 @@
+{
+  "snapshot_sha256": "3ad9a0da4d87729151e9f9c96b2c3954892ff5cd3caff3c700b30d5896db4ee8",
+  "at": "2026-11-10T10:00:00Z",
+  "mfa": false,
+  "forbidden": [
+    {
+      "request": {
+        "principal": "supplier",
+        "resource": "customer-records",
+        "action": "read"
+      },
+      "reachable": true,
+      "edge_ids": [
+        "supplier-legacy-trust",
+        "records-read"
+      ]
+    },
+    {
+      "request": {
+        "principal": "supplier",
+        "resource": "payment-ledger",
+        "action": "read"
+      },
+      "reachable": true,
+      "edge_ids": [
+        "supplier-alternate-trust",
+        "ledger-read"
+      ]
+    },
+    {
+      "request": {
+        "principal": "vendor-api",
+        "resource": "customer-records",
+        "action": "read"
+      },
+      "reachable": false,
+      "edge_ids": []
+    }
+  ],
+  "required": [
+    {
+      "request": {
+        "principal": "settlement-worker",
+        "resource": "customer-records",
+        "action": "read"
+      },
+      "reachable": true,
+      "edge_ids": [
+        "settlement-business-trust",
+        "operations-export-trust",
+        "records-read"
+      ]
+    },
+    {
+      "request": {
+        "principal": "settlement-worker",
+        "resource": "payment-ledger",
+        "action": "read"
+      },
+      "reachable": true,
+      "edge_ids": [
+        "settlement-business-trust",
+        "ledger-read"
+      ]
+    }
+  ]
+}

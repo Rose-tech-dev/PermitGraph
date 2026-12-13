@@ -1,0 +1,167 @@
+{
+  "edges": [
+    {
+      "action": "assume",
+      "cost": 2,
+      "effect": "allow",
+      "from": "supplier",
+      "id": "supplier-legacy-trust",
+      "removable": true,
+      "requires_mfa": false,
+      "to": "export-role"
+    },
+    {
+      "action": "assume",
+      "cost": 3,
+      "effect": "allow",
+      "from": "supplier",
+      "id": "supplier-alternate-trust",
+      "removable": true,
+      "requires_mfa": false,
+      "to": "operations-role"
+    },
+    {
+      "action": "assume",
+      "cost": 1,
+      "effect": "allow",
+      "from": "settlement-worker",
+      "id": "settlement-business-trust",
+      "removable": true,
+      "requires_mfa": false,
+      "to": "operations-role"
+    },
+    {
+      "action": "assume",
+      "cost": 1,
+      "effect": "allow",
+      "from": "operations-role",
+      "id": "operations-export-trust",
+      "removable": true,
+      "requires_mfa": false,
+      "to": "export-role"
+    },
+    {
+      "action": "read",
+      "cost": 1,
+      "effect": "allow",
+      "from": "export-role",
+      "id": "records-read",
+      "removable": true,
+      "requires_mfa": false,
+      "to": "customer-records"
+    },
+    {
+      "action": "read",
+      "cost": 1,
+      "effect": "allow",
+      "from": "operations-role",
+      "id": "ledger-read",
+      "removable": true,
+      "requires_mfa": false,
+      "to": "payment-ledger"
+    },
+    {
+      "action": "read",
+      "cost": 1,
+      "effect": "allow",
+      "from": "vendor-api",
+      "id": "vendor-mfa-gated",
+      "removable": true,
+      "requires_mfa": true,
+      "to": "customer-records"
+    },
+    {
+      "action": "read",
+      "cost": 1,
+      "effect": "allow",
+      "from": "supplier",
+      "id": "supplier-ledger-allow",
+      "removable": true,
+      "requires_mfa": false,
+      "to": "payment-ledger"
+    },
+    {
+      "action": "read",
+      "cost": 0,
+      "effect": "deny",
+      "from": "supplier",
+      "id": "supplier-ledger-deny",
+      "removable": false,
+      "requires_mfa": false,
+      "to": "payment-ledger"
+    }
+  ],
+  "forbidden": [
+    {
+      "action": "read",
+      "principal": "supplier",
+      "resource": "customer-records"
+    },
+    {
+      "action": "read",
+      "principal": "supplier",
+      "resource": "payment-ledger"
+    },
+    {
+      "action": "read",
+      "principal": "vendor-api",
+      "resource": "customer-records"
+    }
+  ],
+  "name": "Synthetic Luxembourg settlement platform",
+  "nodes": [
+    {
+      "id": "supplier",
+      "kind": "identity",
+      "label": "Supplier"
+    },
+    {
+      "id": "settlement-worker",
+      "kind": "identity",
+      "label": "Settlement Worker"
+    },
+    {
+      "id": "vendor-api",
+      "kind": "identity",
+      "label": "Vendor Api"
+    },
+    {
+      "id": "export-role",
+      "kind": "role",
+      "label": "Export Role"
+    },
+    {
+      "id": "operations-role",
+      "kind": "role",
+      "label": "Operations Role"
+    },
+    {
+      "id": "customer-records",
+      "kind": "resource",
+      "label": "Customer Records"
+    },
+    {
+      "id": "payment-ledger",
+      "kind": "resource",
+      "label": "Payment Ledger"
+    }
+  ],
+  "required": [
+    {
+      "action": "read",
+      "principal": "settlement-worker",
+      "resource": "customer-records"
+    },
+    {
+      "action": "read",
+      "principal": "settlement-worker",
+      "resource": "payment-ledger"
+    },
+    {
+      "action": "read",
+      "principal": "supplier",
+      "resource": "customer-records"
+    }
+  ],
+  "version": 1
+}
