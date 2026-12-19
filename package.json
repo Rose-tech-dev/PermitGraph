@@ -1,0 +1,24 @@
+{
+  "name": "permitgraph",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "gsap": "3.15.1",
+    "lucide-react": "1.87.0",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "esbuild": "0.28.2"
+  },
+  "scripts": {
+    "dev": "vite --config web/vite.config.js --host 127.0.0.1 --port 5411",
+    "build:web": "vite build --config web/vite.config.js",
+    "test:web": "node --test web/tests/*.test.js"
+  }
+}

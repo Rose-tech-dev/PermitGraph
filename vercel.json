@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "outputDirectory": ".",
+  "buildCommand": "echo PermitGraph web-dist is prebuilt",
+  "outputDirectory": "web-dist",
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api?route=:path*" }
   ]
