@@ -119,12 +119,14 @@ func sameOrigin(r *http.Request)bool{origin:=r.Header.Get("Origin");if origin=="
 
 func Handler(w http.ResponseWriter,r *http.Request){
   w.Header().Set("Cache-Control","no-store");w.Header().Set("X-Content-Type-Options","nosniff")
+  path:=r.URL.Path
+  if path=="/api" && r.URL.Query().Get("route")!="" { path="/api/"+strings.Trim(r.URL.Query().Get("route"),"/") }
   if !sameOrigin(r){jsonResponse(w,403,map[string]string{"error":"same-origin requests required"});return}
-  if r.Method=="GET"&&r.URL.Path=="/api/health"{ctx,cancel:=context.WithTimeout(r.Context(),4*time.Second);defer cancel();if err:=store.database(ctx);err!=nil{jsonResponse(w,503,map[string]any{"ok":false,"project":"PermitGraph","database":"unavailable"});return};jsonResponse(w,200,map[string]any{"ok":true,"project":"PermitGraph","database":"connected"});return}
+  if r.Method=="GET"&&path=="/api/health"{ctx,cancel:=context.WithTimeout(r.Context(),4*time.Second);defer cancel();if err:=store.database(ctx);err!=nil{jsonResponse(w,503,map[string]any{"ok":false,"project":"PermitGraph","database":"unavailable"});return};jsonResponse(w,200,map[string]any{"ok":true,"project":"PermitGraph","database":"connected"});return}
   ctx,cancel:=context.WithTimeout(r.Context(),8*time.Second);defer cancel();store.mu.Lock();defer store.mu.Unlock()
   state,err:=store.load(ctx);if err!=nil{jsonResponse(w,503,map[string]string{"error":"workspace database unavailable"});return}
-  if r.Method=="GET"&&r.URL.Path=="/api/workspace"{jsonResponse(w,200,report(state,10000));return}
-  if r.Method=="GET"&&r.URL.Path=="/api/export"{w.Header().Set("Content-Disposition","attachment; filename=\"permitgraph-review.json\"");jsonResponse(w,200,report(state,10000));return}
+  if r.Method=="GET"&&path=="/api/workspace"{jsonResponse(w,200,report(state,10000));return}
+  if r.Method=="GET"&&path=="/api/export"{w.Header().Set("Content-Disposition","attachment; filename=\"permitgraph-review.json\"");jsonResponse(w,200,report(state,10000));return}
   if r.Method!="POST"{jsonResponse(w,404,map[string]string{"error":"route not found"});return}
   if !strings.HasPrefix(r.Header.Get("Content-Type"),"application/json"){jsonResponse(w,415,map[string]string{"error":"JSON required"});return}
   if r.Header.Get("X-Workspace")!="PermitGraph"{jsonResponse(w,403,map[string]string{"error":"workspace header required"});return}
@@ -135,7 +137,7 @@ func Handler(w http.ResponseWriter,r *http.Request){
   if input.ExpectedVersion!=0&&input.ExpectedVersion!=state.Version{jsonResponse(w,409,map[string]string{"error":"workspace version changed; reload before editing"});return}
   next:=state;if input.At!=""{next.At=input.At};if input.MFA!=nil{next.MFA=*input.MFA};graphCtx,err:=contextFor(next.At,next.MFA);if err!=nil{jsonResponse(w,400,map[string]string{"error":"invalid review time"});return}
   budget:=input.Budget;if budget==0{budget=10000};if budget<1||budget>20000{jsonResponse(w,400,map[string]string{"error":"budget must be 1..20000"});return}
-  switch r.URL.Path{
+  switch path{
   case "/api/snapshot": next.Snapshot,err=readModel(input.Snapshot)
   case "/api/csv": next.Snapshot,err=csvSnapshot(input.Content,input.Forbidden,input.Required)
   case "/api/plan":
@@ -143,7 +145,7 @@ func Handler(w http.ResponseWriter,r *http.Request){
   default:jsonResponse(w,404,map[string]string{"error":"route not found"});return
   }
   if err!=nil{jsonResponse(w,400,map[string]string{"error":err.Error()});return};if input.Source!=""{if len(input.Source)>160{jsonResponse(w,400,map[string]string{"error":"source name is too long"});return};next.Source=input.Source}
-  next.Version++;next.History=append(append([]map[string]any{},state.History...),map[string]any{"operation":strings.TrimPrefix(r.URL.Path,"/api/"),"at":time.Now().UTC().Format(time.RFC3339),"source":next.Source,"version":next.Version});if len(next.History)>50{next.History=next.History[len(next.History)-50:]}
+  next.Version++;next.History=append(append([]map[string]any{},state.History...),map[string]any{"operation":strings.TrimPrefix(path,"/api/"),"at":time.Now().UTC().Format(time.RFC3339),"source":next.Source,"version":next.Version});if len(next.History)>50{next.History=next.History[len(next.History)-50:]}
   if err:=store.save(ctx,next);err!=nil{jsonResponse(w,500,map[string]string{"error":"workspace could not be saved"});return};jsonResponse(w,200,report(next,budget))
 }
 func readModel(data []byte)(graph.Snapshot,error){var s graph.Snapshot;if len(data)==0{return s,errors.New("snapshot is required")};d:=json.NewDecoder(strings.NewReader(string(data)));d.DisallowUnknownFields();if err:=d.Decode(&s);err!=nil{return s,err};if d.Decode(new(any))!=io.EOF{return s,errors.New("expected one JSON snapshot")};return s,graph.Validate(s)}
